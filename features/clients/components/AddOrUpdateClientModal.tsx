@@ -11,16 +11,28 @@ import { useAddNewClient } from "../hooks/useAddNewClient";
 import { useAuthUser } from "@/components/providers/authProvider";
 import { Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
+import { useEffect } from "react";
+import { useUpdateClient } from "../hooks/useUpdateClient";
+import SelectField from "@/components/SelectField";
+import { Client, ClientStatus } from "@/types/clients";
 
-interface AddNewClientProps {
+interface AddOrUpdateClientModalProps {
   onClose: () => void;
   isOpen?: boolean;
+  client?: Client;
 }
 
-export default function AddNewClient({
+const statusOptions = [
+  { label: "Lead", value: "lead" },
+  { label: "Active", value: "active" },
+  { label: "Inactive", value: "inactive" },
+];
+
+export default function AddOrUpdateClientModal({
   onClose,
   isOpen = true,
-}: AddNewClientProps) {
+  client,
+}: AddOrUpdateClientModalProps) {
   const {
     register,
     handleSubmit,
@@ -29,27 +41,60 @@ export default function AddNewClient({
   } = useForm<ClientFormData>({
     resolver: zodResolver(clientFormSchema),
     defaultValues: {
-      name: "",
-      company: "",
-      email: "",
-      phone: "",
-      industry: "",
-      notes: "",
+      name: client?.name ?? "",
+      company: client?.company ?? "",
+      email: client?.email ?? "",
+      phone: client?.phone ?? "",
+      industry: client?.industry ?? "",
+      notes: client?.notes ?? "",
+      status: (client?.status as ClientStatus) ?? "lead",
     },
     mode: "onTouched",
   });
 
-  const { addClient, isPending } = useAddNewClient();
+  useEffect(() => {
+    reset({
+      name: client?.name ?? "",
+      company: client?.company ?? "",
+      email: client?.email ?? "",
+      phone: client?.phone ?? "",
+      industry: client?.industry ?? "",
+      notes: client?.notes ?? "",
+      status: (client?.status as ClientStatus) ?? "lead",
+    });
+  }, [client, reset]);
+
+  const { addClient, isPending: isAdding } = useAddNewClient();
+  const { editClient, isPending: isUpdating } = useUpdateClient();
   const { user } = useAuthUser();
-  console.log(user);
 
   const onSubmit = (data: ClientFormData) => {
+    if (client) {
+      editClient(
+        {
+          clientId: client.id as string,
+          data,
+        },
+        {
+          onSuccess: () => {
+            reset();
+            onClose();
+            toast.success("Client updated successfully");
+          },
+          onError: (error) => {
+            toast.error(error.message);
+          },
+        },
+      );
+
+      return;
+    }
+
     if (user) {
       addClient(
         { ...data, owner_id: user.id },
         {
-          onSuccess: (newClient) => {
-            console.log(newClient);
+          onSuccess: () => {
             reset();
             onClose();
             toast.success("Client added successfully");
@@ -71,15 +116,19 @@ export default function AddNewClient({
     <Modal
       isOpen={isOpen}
       onClose={handleClose}
-      title="New Client"
-      description="Add the details below to get started."
+      title={client ? "Edit Client" : "New Client"}
+      description={
+        client
+          ? "Update the details of this client."
+          : "Add the details below to get started."
+      }
       maxWidth="lg"
     >
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <InputField
           label="Client name"
           required
-          disabled={isPending}
+          disabled={isAdding || isUpdating}
           placeholder="e.g. Olivia Martin"
           error={errors.name?.message}
           {...register("name")}
@@ -87,27 +136,41 @@ export default function AddNewClient({
 
         <InputField
           label="Company name"
-          disabled={isPending}
+          disabled={isAdding || isUpdating}
           placeholder="e.g. Northstar Studio"
           error={errors.company?.message}
           {...register("company")}
         />
 
-        <InputField
-          label="Email address"
-          required
-          type="email"
-          disabled={isPending}
-          placeholder="name@company.com"
-          error={errors.email?.message}
-          {...register("email")}
-        />
+        <div
+          className={`grid grid-cols-1 items-center gap-4 ${client ? "md:grid-cols-2" : ""}`}
+        >
+          <InputField
+            label="Email address"
+            required
+            type="email"
+            disabled={isAdding || isUpdating}
+            placeholder="name@company.com"
+            error={errors.email?.message}
+            {...register("email")}
+          />
+          {/* Status */}
+          {client && (
+            <SelectField
+              label="Status"
+              options={statusOptions}
+              disabled={isAdding || isUpdating}
+              error={errors.status?.message}
+              {...register("status")}
+            />
+          )}
+        </div>
 
-        <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
+        <div className="grid grid-cols-1 items-center gap-4 md:grid-cols-2">
           <InputField
             label="Industry"
             type="text"
-            disabled={isPending}
+            disabled={isAdding || isUpdating}
             placeholder="e.g. Technology"
             error={errors.industry?.message}
             {...register("industry")}
@@ -116,7 +179,7 @@ export default function AddNewClient({
           <InputField
             label="Phone number"
             type="tel"
-            disabled={isPending}
+            disabled={isAdding || isUpdating}
             placeholder="+1 (555) 000-0000"
             error={errors.phone?.message}
             {...register("phone")}
@@ -125,7 +188,7 @@ export default function AddNewClient({
 
         <TextareaField
           label="Notes"
-          disabled={isPending}
+          disabled={isAdding || isUpdating}
           placeholder="Add any helpful context about this client..."
           rows={3}
           error={errors.notes?.message}
@@ -137,6 +200,7 @@ export default function AddNewClient({
             variant="secondary"
             type="button"
             onClick={handleClose}
+            disabled={isAdding || isUpdating}
             className="h-9 px-4 text-sm font-medium"
           >
             Cancel
@@ -144,11 +208,13 @@ export default function AddNewClient({
           <ButtonLink
             variant="primary"
             type="submit"
-            disabled={isPending}
+            disabled={isAdding || isUpdating}
             className="h-9 px-4 text-sm font-medium"
           >
-            {isPending ? (
+            {isAdding || isUpdating ? (
               <Loader2 className="size-4 animate-spin" />
+            ) : client ? (
+              "Save Changes"
             ) : (
               "Create Client"
             )}

@@ -67,7 +67,7 @@ export default function Modal({
       <div
         onClick={(e) => e.stopPropagation()}
         className={cn(
-          "bg-card border-border text-text-primary relative max-h-[90vh] w-full overflow-y-auto rounded-2xl border p-6 shadow-2xl transition-all duration-200",
+          "bg-card border-border text-text-primary relative max-h-[90vh] w-full scrollbar-none overflow-y-auto rounded-2xl border p-6 shadow-2xl transition-all duration-200",
           maxWidthMap[maxWidth],
           className,
         )}

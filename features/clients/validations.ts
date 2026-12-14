@@ -11,6 +11,7 @@ export const clientFormSchema = z.object({
   phone: z.string().trim().optional(),
   industry: z.string().trim().optional(),
   notes: z.string().trim().optional(),
+  status: z.enum(["lead", "active", "inactive"]).optional(),
 });
 
 export type ClientFormData = z.infer<typeof clientFormSchema>;

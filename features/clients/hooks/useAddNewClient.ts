@@ -1,7 +1,6 @@
 import { addNewClient } from "@/services/clients";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { NewClient } from "../types";
-import toast from "react-hot-toast";
+import { NewClient } from "@/types/clients";
 
 export function useAddNewClient() {
   const queryClient = useQueryClient();
@@ -10,9 +9,7 @@ export function useAddNewClient() {
     mutationFn: (data: NewClient) => addNewClient(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["clients"] });
-    },
-    onError(error) {
-      toast.error(error.message);
+      queryClient.invalidateQueries({ queryKey: ["clientStats"] });
     },
   });
   return { addClient, isPending };

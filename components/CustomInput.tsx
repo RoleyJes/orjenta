@@ -8,6 +8,8 @@ interface CustomInputProps {
   type?: string;
   ariaLabel?: string;
   children?: ReactNode;
+  searchValue: string;
+  onSearchChange: (value: string) => void;
 }
 
 function CustomInput({
@@ -15,8 +17,9 @@ function CustomInput({
   children,
   type = "text",
   ariaLabel,
+  searchValue,
+  onSearchChange,
 }: CustomInputProps) {
-  const [searchValue, setSearchValue] = useState("");
   return (
     <div
       className={cn(
@@ -28,11 +31,11 @@ function CustomInput({
       <input
         type={type}
         value={searchValue}
-        onChange={(e) => setSearchValue(e.target.value)}
+        onChange={(e) => onSearchChange(e.target.value)}
         placeholder={placeholder}
         aria-label={ariaLabel}
         className={cn(
-          "focus:border-brand border-border text-text-primary focus:ring-brand-subtle ring-offset0 bg-card size-full rounded-lg border-[1.5px] px-3 transition placeholder:text-[13px] focus:ring-2 focus:outline-none",
+          "focus:border-brand border-border text-text-primary bg-card size-full rounded-lg border-[1.5px] px-3 transition placeholder:text-[13px] focus:ring-0 focus:outline-none",
           children && "ps-9.5",
         )}
       />

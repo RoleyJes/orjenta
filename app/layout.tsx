@@ -29,23 +29,29 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <TanStackProvider>
           {children}
           <Toaster
-            position="bottom-right"
+            position="top-center"
             toastOptions={{
               style: {
-                background: "#1a1a1a",
-                color: "white",
-                border: "1px solid #333",
+                boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
               },
               success: {
                 iconTheme: {
                   primary: "#059669",
                   secondary: "white",
                 },
+                style: {
+                  color: "#059669",
+                  background: "#ecfdf3",
+                },
               },
               error: {
                 iconTheme: {
                   primary: "#dc2626",
                   secondary: "white",
+                },
+                style: {
+                  color: "#dc2626",
+                  background: "#fef2f2",
                 },
               },
             }}
