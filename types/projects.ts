@@ -9,4 +9,8 @@ export type ProjectUpdate = TablesUpdate<"projects">;
 export type ProjectStatus =
   "planning" | "in_progress" | "on_hold" | "completed" | "cancelled";
 
+export type ProjectWithClient = Project & {
+  client: Pick<Tables<"clients">, "name"> | null;
+};
+
 export type ProjectView = "board" | "list";

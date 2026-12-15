@@ -1,70 +1,8 @@
-// import { CalendarDays, Clock3 } from "lucide-react";
-// import type { Project } from "@/types/projects";
-
-// interface ProjectCardProps {
-//   project: Project;
-// }
-
-// function formatDate(date: string | null) {
-//   if (!date) return null;
-
-//   return new Intl.DateTimeFormat("en-NG", {
-//     day: "numeric",
-//     month: "short",
-//     year: "numeric",
-//   }).format(new Date(`${date}T00:00:00`));
-// }
-
-// function ProjectCard({ project }: ProjectCardProps) {
-//   const startDate = formatDate(project.start_date);
-//   const dueDate = formatDate(project.due_date);
-
-//   return (
-//     <article className="group border-border bg-card space-y-4 rounded-xl border p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
-//       {/* Project title and description */}
-//       <div className="space-y-2">
-//         <h3 className="text-text-primary group-hover:text-brand text-sm leading-5 font-semibold transition-colors">
-//           {project.name}
-//         </h3>
-
-//         {project.description && (
-//           <p className="text-text-secondary line-clamp-2 text-xs leading-5">
-//             {project.description}
-//           </p>
-//         )}
-//       </div>
-
-//       {/* Project dates */}
-//       {(startDate || dueDate) && (
-//         <div className="border-border space-y-2 border-t pt-3">
-//           {startDate && (
-//             <div className="text-text-secondary flex items-center gap-2 text-xs">
-//               <CalendarDays size={14} className="shrink-0" />
-//               <span className="font-medium">Started:</span>
-//               <span>{startDate}</span>
-//             </div>
-//           )}
-
-//           {dueDate && (
-//             <div className="text-text-secondary flex items-center gap-2 text-xs">
-//               <Clock3 size={14} className="shrink-0" />
-//               <span className="font-medium">Due:</span>
-//               <span>{dueDate}</span>
-//             </div>
-//           )}
-//         </div>
-//       )}
-//     </article>
-//   );
-// }
-
-// export default ProjectCard;
-
 import { AlertCircle, CalendarDays, Clock3 } from "lucide-react";
-import type { Project } from "@/types/projects";
+import type { ProjectWithClient } from "@/types/projects";
 
 interface ProjectCardProps {
-  project: Project;
+  project: ProjectWithClient;
 }
 
 function formatDate(date: string | null) {
@@ -108,6 +46,15 @@ function ProjectCard({ project }: ProjectCardProps) {
           <p className="text-text-secondary line-clamp-2 text-xs leading-5">
             {project.description}
           </p>
+        )}
+
+        {project.client && (
+          <div className="flex items-center gap-2 text-xs">
+            <span className="text-text-secondary">Client:</span>
+            <span className="text-text-primary min-w-0 truncate font-medium">
+              {project.client.name}
+            </span>
+          </div>
         )}
       </div>
 

@@ -4,6 +4,7 @@ import type {
   Project,
   ProjectStatus,
   ProjectUpdate,
+  ProjectWithClient,
 } from "@/types/projects";
 
 export interface GetProjectsParams {
@@ -51,16 +52,23 @@ export async function getProjects({
 }
 
 // Get Kanban board projects (excluding cancelled)
-export async function getBoardProjects() {
+export async function getBoardProjects(): Promise<ProjectWithClient[]> {
   const { data, error } = await supabase
     .from("projects")
-    .select("*")
+    .select(
+      `
+      *,
+      client:clients!projects_client_owner_fkey (
+        name
+      )
+    `,
+    )
     .in("status", ["planning", "in_progress", "on_hold", "completed"])
     .order("created_at", { ascending: false });
 
   if (error) throw error;
 
-  return data as Project[];
+  return data;
 }
 
 // Create project

@@ -42,10 +42,6 @@ function ProjectsBoard() {
 
   if (error) return <div>Error: {error.message}</div>;
 
-  // if (projects?.length === 0) {
-  //   return <div>No projects yet. Create your first project!</div>;
-  // }
-
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
       {columnsWithProjects.map((column) => (

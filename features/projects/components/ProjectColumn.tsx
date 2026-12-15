@@ -1,11 +1,11 @@
-import type { Project, ProjectStatus } from "@/types/projects";
-import ProjectCard from "./ProjectCard";
+import type { ProjectStatus, ProjectWithClient } from "@/types/projects";
+import DraggableProjectCard from "./DraggableProjectCard";
 
 type ColumnColor = "purple" | "blue" | "amber" | "green";
 
 interface ProjectColumnProps {
   status: ProjectStatus;
-  projects: Project[];
+  projects: ProjectWithClient[];
   title: string;
   color: ColumnColor;
 }
@@ -36,51 +36,13 @@ const colorStyles = {
   },
 };
 
-// function ProjectColumn({ status, projects, title, color }: ProjectColumnProps) {
-//   const styles = colorStyles[color];
-
-//   return (
-//     <div
-//       className={`${styles.background} flex min-h-[400px] min-w-0 flex-col rounded-xl p-3`}
-//     >
-//       {/* Column header */}
-//       <div className="mb-4 flex items-center justify-between px-1">
-//         <div className="flex items-center gap-2.5">
-//           <span className={`h-2.5 w-2.5 rounded-full ${styles.indicator}`} />
-
-//           <h2 className="text-text-primary text-sm font-bold">{title}</h2>
-//         </div>
-
-//         <span
-//           className={`${styles.count} rounded-lg px-2.5 py-1 text-xs font-bold tabular-nums`}
-//         >
-//           {projects.length}
-//         </span>
-//       </div>
-
-//       {/* Project cards */}
-//       <div className="flex flex-1 flex-col gap-3">
-//         {projects.length === 0 ? (
-//           <p className="text-text-secondary py-8 text-center text-sm">
-//             No projects here yet.
-//           </p>
-//         ) : (
-//           projects.map((project) => (
-//             <ProjectCard project={project} key={project.id} />
-//           ))
-//         )}
-//       </div>
-//     </div>
-//   );
-// }
-
 function ProjectColumn({ status, projects, title, color }: ProjectColumnProps) {
   const styles = colorStyles[color];
 
   return (
     <section
       data-status={status}
-      className={`${styles.background} flex min-h-[420px] min-w-0 flex-col rounded-xl p-3`}
+      className={`${styles.background} flex min-h-105 min-w-0 flex-col rounded-xl p-3`}
     >
       {/* Column header */}
       <div className="border-border mb-4 flex items-center justify-between border-b px-1 pb-3">
@@ -109,7 +71,7 @@ function ProjectColumn({ status, projects, title, color }: ProjectColumnProps) {
           </div>
         ) : (
           projects.map((project) => (
-            <ProjectCard project={project} key={project.id} />
+            <DraggableProjectCard project={project} key={project.id} />
           ))
         )}
       </div>
